@@ -25,7 +25,7 @@ log="$state/logs/local-$(date +%Y%m%d-%H%M%S).log"
 podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
     --ulimit nofile=16384:16384 \
     --env "BUILD_JOBS=$jobs" --env HOME=/workspace/.container-home \
-    --env BUILD_VERSION=2.0.2-bazzite.local1 --env BRANCH=bazzite-port \
+    --env "BUILD_VERSION=${BUILD_VERSION:-2.18.9-bazzite.local1}" --env "BRANCH=${BRANCH:-bazzite-stable-review}" \
     --volume "$source:/workspace:Z" --workdir /workspace "$image" \
     bash packaging/linux/bazzite/run-in-container.sh 2>&1 | tee "$log"
 echo "Build log: $log"
