@@ -18,8 +18,8 @@ KERNEL = '7.2.11-ogc4.1.fc44.x86_64'
 IMAGE = 'localhost/vibepollo-bazzite-builder:f44-gcc14-v1'
 NAMES = ('vibeshine_drm.ko', 'vibeshine_ds5.ko')
 PINNED = {
-    'third-party/libvirtualdisplay': 'b2946d02a09bc453d9e6d287623390ca1dedf964',
-    'third-party/libvirtualgamepad': '7b000a2b060b4daeb0b5c6aa7b77ae1d81857e7a',
+    'third-party/libvirtualdisplay': 'b6874684d82925d0d76f487d8e4ba3ec71c9721a',
+    'third-party/libvirtualgamepad': '5a3e4d222dd0b87556d4c564eb58b450ab579fb0',
 }
 
 
