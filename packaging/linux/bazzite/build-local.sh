@@ -21,11 +21,22 @@ if ! podman image exists "$image"; then
     cp -a "$source/packaging/linux/patches" "$context/packaging/linux/"
     podman build --layers --build-arg "BUILD_JOBS=$jobs" -t "$image" "$context"
 fi
+# Keep the cached CUDA/GCC builder; only the Avahi test needs system ASan.
+asan_image=localhost/vibepollo-bazzite-builder:f44-gcc14-v1-asan1
+if ! podman image exists "$asan_image"; then
+    podman build --pull=never -t "$asan_image" -f - "$source/packaging/linux/bazzite" <<'CONTAINERFILE'
+FROM localhost/vibepollo-bazzite-builder:f44-gcc14-v1
+RUN dnf install -y libasan && dnf clean all && \
+    printf 'int main() {}\n' | /usr/bin/g++ -x c++ -fsanitize=address,undefined -o /tmp/avahi-sanitizer-check - && \
+    rm /tmp/avahi-sanitizer-check
+CONTAINERFILE
+fi
 log="$state/logs/local-$(date +%Y%m%d-%H%M%S).log"
 podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
     --ulimit nofile=16384:16384 \
     --env "BUILD_JOBS=$jobs" --env HOME=/workspace/.container-home \
+    --env VIBEPOLLO_AVAHI_TEST_CXX=/usr/bin/g++ \
     --env "BUILD_VERSION=${BUILD_VERSION:-2.18.9-bazzite.local1}" --env "BRANCH=${BRANCH:-bazzite-stable-review}" \
-    --volume "$source:/workspace:Z" --workdir /workspace "$image" \
+    --volume "$source:/workspace:Z" --workdir /workspace "$asan_image" \
     bash packaging/linux/bazzite/run-in-container.sh 2>&1 | tee "$log"
 echo "Build log: $log"

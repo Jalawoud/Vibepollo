@@ -79,7 +79,17 @@ check_rejected 2 'user=plasmalogin class=greeter service=sddm-greeter' \
 
 # Malformed logind identity data is an observation failure, not a role denial.
 check_rejected 1 '' 01000 chasep seat0 no wayland user yes active plasmalogin
-check_rejected 1 '' 1000 'BadName' seat0 no wayland user yes active plasmalogin
+check_rejected 1 '' 1000 'Bad/Name' seat0 no wayland user yes active plasmalogin
+
+# Mixed-case account names are valid, but desktop identity must match exactly.
+check_rejected 2 'user=BadName class=user service=plasmalogin' \
+  1000 BadName seat0 no wayland user yes active plasmalogin
+(
+  desktop_user=MixedCase
+  check_role desktop 1000 MixedCase seat0 no wayland user yes active plasmalogin
+  check_rejected 2 'user=mixedcase class=user service=plasmalogin' \
+    1000 mixedcase seat0 no wayland user yes active plasmalogin
+)
 
 # Feed actual loginctl key/value output through the production observation
 # parser and classifier. Stop at passwd lookup so the test needs no user, seat,
